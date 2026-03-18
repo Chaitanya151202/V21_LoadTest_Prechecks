@@ -1,0 +1,74 @@
+# Load Test Prechecks Portal - Configuration
+# Copy to config.local.yaml and override for your environment
+
+database:
+  # Oracle connection (SQL Developer / TNS style)
+  # Use either connection_string or host/port/service_name
+  connection_string: "user/password@host:port/service_name"
+  # Or separate fields (optional):
+  # host: localhost
+  # port: 1521
+  # service_name: ORCL
+  # user: myuser
+  # password: mypassword
+
+  # Queries to run for data loading (order matters - each result set goes to VTS)
+  queries:
+    - name: "Query 1"
+      sql: "SELECT col1, col2 FROM table1 WHERE condition = 1"
+    - name: "Query 2"
+      sql: "SELECT * FROM table2"
+
+vts:
+  # VTS integration type: "api" | "file" | "none"
+  # - api: call VTS REST/API to clear and load (set base_url and endpoints)
+  # - file: write results to CSV/files for manual or scripted import into VTS
+  # - none: only run queries and show results (no VTS)
+  type: "file"
+  base_url: ""   # e.g. http://vts-server:8080
+  clear_endpoint: "/api/clear"
+  load_endpoint: "/api/load"
+  # When type=file, output directory for CSV files
+  output_dir: "./vts_data"
+
+server:
+  host: "0.0.0.0"
+  port: 5000
+
+# CRM IGW Bounce mail (used when triggering "Send mail for CRM IGW Bounce")
+mail:
+  crm_igw_bounce:
+    from: "Para.Chaitanya@rci.rogers.com"
+    to: "RCIV21NPESupport@rci.rogers.com"
+    cc: "Amol.Ghadge@rci.rogers.com; Shravan.Kumar1@rci.rogers.com; Harishchandra.Ujanka@rci.rogers.com; Niharika.Chander@rci.rogers.com; Sainath.Byram@rci.rogers.com"
+    subject: "Rogers | V21 | PET | Test Preparatory Activities"
+    body: |
+      Hi @#RCI_V21 NPE Support,
+
+      Can you please reboot PET CRM IGW Domain1 servers.
+
+      Thanks & Regards
+      Para Chaitanya
+  # Optional: SMTP settings to actually send (leave empty to only log / save draft)
+  # smtp_host: ""
+  # smtp_port: 587
+  # smtp_user: ""
+  # smtp_password: ""
+  # smtp_use_tls: true
+
+# Step 3: Server Status Check – URL that shows status of all servers
+server_status:
+  url: "http://npe-services:8888/cgi-bin/PET1-V21"
+  servers:
+    - petole1a@VLRENBPTCOLAP01
+    - petole2a@VLRENBPTCOLAP02
+    - petapia@VLRENBPTTUXAP01
+    - petapia@VLRENBPTTUXAP02
+    - petapia@VLRENBPTTUXAP03
+    - petapia@VLRENBPTTUXAP04
+    - petapia@VLRENBPTTUXAP05
+    - petapia@VLRENBPTTUXAP06
+    - petapia@VLRENBPTTUXAP07
+    - petapia@VLRENBPTTUXAP08
+    - petapia@VLRENBPTTUXAP09
+    - petapia@VLRENBPTTUXAP10

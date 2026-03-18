@@ -1,0 +1,28 @@
+========================================
+  LOAD TEST PRECHECKS PORTAL - HOW TO RUN
+  (No Cursor or any IDE needed)
+========================================
+
+1. Unzip the project folder (e.g. to Desktop).
+
+2. Open the folder in File Explorer.
+   In the address bar, type:  powershell
+   Press Enter. (PowerShell opens in this folder.)
+
+3. First time only - install dependencies:
+   pip install -r requirements.txt
+
+4. Start the portal:
+   python run.py
+
+5. Open your browser and go to:
+   http://localhost:5000
+
+   Keep the PowerShell window open while using the portal.
+   To stop: press Ctrl+C in that window.
+
+========================================
+If config.local.yaml is missing: copy config.yaml
+to config.local.yaml and edit with Notepad to set
+your database and VTS settings.
+========================================

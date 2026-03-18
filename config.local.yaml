@@ -1,0 +1,43 @@
+# Your environment overrides (DB + VTS).
+# Keep credentials here; do not commit if it contains secrets.
+
+database:
+  host: exa010ldcs-pet.rci.rogers.com
+  port: 1532
+  service_name: PCUST_SN.rci.rogers.com
+  user: rcappc
+  password: grains
+  queries:
+    - name: "BAN_Subscriber"
+      sql: |
+        select a.ban||','||b.Subscriber_no
+        from billing_account a, subscriber b , physical_device c , service_agreement d
+        where a.ban_status ='O'
+        and d.ban = a.customer_id
+        and d.SOC = 'WBRM422BG'
+        and a.account_type ='I'
+        and a.ban=c.customer_id
+        and c.customer_id=b.customer_id
+        and c.SKU like 'IP%'
+        and a.account_sub_type ='R'
+        and b.product_type='C'
+        and b.sub_status = 'A'
+        and b.sub_status_last_act ='NAC'
+        and a.sys_creation_date >= to_date('2025-11-15 00:00:01' , 'YYYY-MM-DD HH24:MI:SS')
+        and a.ban in (select memo_ban from memo group by memo_ban having count(*)=12)
+        and c.sku like '%IP14128PUR%'
+        and a.customer_id = b.customer_id
+        order by a.sys_creation_date Desc
+      # Map single column "ban,subscriber_no" to VTS columns P_BAN, P_SUBSCRIBER
+      vts_columns: [P_BAN, P_SUBSCRIBER]
+      split_column_by: ","
+
+vts:
+  # Use "api" if your VTS at http://vm0196ptlrg001:2244 exposes clear/load endpoints.
+  # Use "file" to write P_BAN,P_SUBSCRIBER CSV to vts_data/ and import manually in VTS UI.
+  type: file
+  base_url: "http://vm0196ptlrg001:2244"
+  clear_endpoint: "/ClearTable"
+  load_endpoint: "/AddRows"
+  table_name: "default"
+  output_dir: "./vts_data"
