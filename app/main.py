@@ -228,7 +228,7 @@ INDEX_HTML = """
 <body>
   <div class="page">
   <h1>Load Test Prechecks Portal</h1>
-  <p class="sub">Complete each step in order. Use Run, Skip, or Completed to advance.</p>
+  <p class="sub">Send emails above (optional), then run prechecks: use <strong>Run all prechecks</strong> to run all steps, or complete each step manually with <strong>Run</strong> (execute), <strong>Skip</strong> (step not required), or <strong>Completed</strong> (mark done / bypass).</p>
 
   <div class="header-boxes">
     <div class="header-box">
@@ -434,6 +434,12 @@ INDEX_HTML = """
       if (actions) {
         var label = state === 'ran' ? 'Run completed' : state === 'skipped' ? 'Skipped' : 'Completed';
         actions.innerHTML = '<span class="step-status ' + state + '">' + label + '</span>';
+      }
+      var detail = document.getElementById('step' + step + '-detail');
+      if (detail) {
+        detail.style.display = 'block';
+        if (state === 'completed') detail.innerHTML = '<span class="status info">User bypassed this step.</span>';
+        else if (state === 'skipped') detail.innerHTML = '<span class="status info">Step not required.</span>';
       }
       currentStep = step + 1;
       updateLineFill();
