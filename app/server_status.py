@@ -1,7 +1,7 @@
 """Fetch server status from a URL and check UP/DOWN for configured servers."""
-import json
 import logging
 import re
+from html import unescape
 from typing import List, Tuple
 
 import requests
@@ -49,6 +49,14 @@ def check_server_status() -> Tuple[bool, str, List[dict]]:
         except Exception as e:
             logger.warning("JSON parse failed, falling back to text: %s", e)
             results = _parse_text_status(text, server_list)
+    elif "html" in content_type or _looks_like_html(text):
+        results = _parse_html_status(text, server_list)
+        # If HTML parse left unknowns, try line-based fallback on visible text
+        if any(r["status"] == "UNKNOWN" for r in results):
+            fallback = _parse_text_status(text, server_list)
+            for i, r in enumerate(results):
+                if r["status"] == "UNKNOWN" and fallback[i]["status"] != "UNKNOWN":
+                    r["status"] = fallback[i]["status"]
     else:
         results = _parse_text_status(text, server_list)
 
@@ -56,12 +64,50 @@ def check_server_status() -> Tuple[bool, str, List[dict]]:
     unknown = [r["server"] for r in results if r["status"] == "UNKNOWN"]
 
     if down:
-        return False, "These servers are down: " + ", ".join(down), results
+        return (
+            False,
+            "The following servers are DOWN: " + ", ".join(down),
+            results,
+        )
     if unknown:
-        return False, "Could not determine status for: " + ", ".join(unknown), results
+        return (
+            False,
+            "Could not determine status for: " + ", ".join(unknown),
+            results,
+        )
 
-    status_lines = [r["server"] + ": " + r["status"] for r in results]
-    return True, "All servers UP.\n" + "\n".join(status_lines), results
+    return True, "All of the servers listed below are UP.", results
+
+
+def _looks_like_html(text: str) -> bool:
+    if not text or not text.strip():
+        return False
+    s = text.lstrip()[:800].lower()
+    return "<html" in s or "<!doctype html" in s or "<table" in s or "<tr" in s
+
+
+def _parse_html_status(html: str, server_list: List[str]) -> List[dict]:
+    """
+    Parse dashboard HTML (table rows with user@host and UP/DOWN).
+    Each <tr> is inspected; if it contains a configured server id, status is read from that row.
+    """
+    status_by: dict = {s: "UNKNOWN" for s in server_list}
+    rows = re.findall(r"<tr[^>]*>(.*?)</tr>", html, flags=re.IGNORECASE | re.DOTALL)
+    for row_html in rows:
+        row_text = unescape(re.sub(r"<[^>]+>", " ", row_html))
+        row_text = re.sub(r"\s+", " ", row_text).strip()
+        row_upper = row_text.upper()
+        has_status = bool(re.search(r"\b(UP|DOWN)\b", row_upper))
+        if not has_status:
+            continue
+        for server in server_list:
+            if server not in row_text:
+                continue
+            if re.search(r"\bDOWN\b", row_upper):
+                status_by[server] = "DOWN"
+            elif re.search(r"\bUP\b", row_upper):
+                status_by[server] = "UP"
+    return [{"server": s, "status": status_by[s]} for s in server_list]
 
 
 def _parse_json_status(data: dict, server_list: List[str]) -> List[dict]:

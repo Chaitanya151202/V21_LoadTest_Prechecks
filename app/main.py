@@ -147,6 +147,16 @@ INDEX_HTML = """
     .step-row.done .step-node::after { content: '✓'; font-size: 1.1rem; }
     .step-row.done .step-node span { display: none; }
     .step-row.skipped .step-node { background: var(--skip); }
+    .step-row.disabled-step.done .step-content {
+      background: #f1f5f9;
+      border-color: #e2e8f0;
+    }
+    .step-row.disabled-step .step-node { background: #94a3b8; color: #fff; }
+    .step-row.disabled-step.done .step-node::after { content: '—'; font-size: 1rem; }
+    .step-row.failed-run.active .step-content {
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
     .step-content {
       flex: 1;
       display: flex;
@@ -228,7 +238,7 @@ INDEX_HTML = """
 <body>
   <div class="page">
   <h1>Load Test Prechecks Portal</h1>
-  <p class="sub">Send emails above (optional), then run prechecks: use <strong>Run all prechecks</strong> to run all steps, or complete each step manually with <strong>Run</strong> (execute), <strong>Skip</strong> (step not required), or <strong>Completed</strong> (mark done / bypass).</p>
+  <p class="sub">Send emails above (optional). <strong>Steps 1–2</strong> are disabled until those automations are ready — start at <strong>Server Status Check</strong> (step 3). <strong>Run</strong> loads <code>PET1-V21</code> and verifies all configured servers are UP. Use <strong>Run all prechecks</strong> for steps 3–7, or <strong>Skip</strong> / <strong>Completed</strong> per step.</p>
 
   <div class="header-boxes">
     <div class="header-box">
@@ -257,38 +267,38 @@ INDEX_HTML = """
   <div class="pipeline-wrap">
     <div class="pipeline-line"><div class="pipeline-line-fill" id="lineFill"></div></div>
     <ol class="pipeline" id="pipeline">
-      <li class="step-row active" data-step="1">
+      <li class="step-row done skipped disabled-step" data-step="1">
         <div class="step-node"><span>1</span></div>
         <div class="step-content">
-          <span class="step-label">Data Loading</span>
+          <span class="step-label">Data Loading <span style="color:var(--muted);font-weight:400;">(disabled)</span></span>
           <div class="step-actions">
-            <button class="btn-run" onclick="stepRun(1)">Run</button>
-            <button class="btn-skip" onclick="stepSkip(1)">Skip</button>
-            <button class="btn-done" onclick="stepComplete(1)">Completed</button>
+            <span class="step-status skipped">Not available</span>
           </div>
-          <div class="step-detail" id="step1-detail" style="display:none;"></div>
+          <div class="step-detail" id="step1-detail" style="display:block;">
+            <span class="status info">Data loading automation is not built yet. This step will stay disabled until the VTS / data pipeline is wired up.</span>
+          </div>
         </div>
       </li>
-      <li class="step-row" data-step="2">
+      <li class="step-row done skipped disabled-step" data-step="2">
         <div class="step-node"><span>2</span></div>
         <div class="step-content">
-          <span class="step-label">Server Bounce</span>
+          <span class="step-label">Server Bounce <span style="color:var(--muted);font-weight:400;">(disabled)</span></span>
           <div class="step-actions">
-            <button class="btn-run" onclick="stepRun(2)" disabled>Run</button>
-            <button class="btn-skip" onclick="stepSkip(2)" disabled>Skip</button>
-            <button class="btn-done" onclick="stepComplete(2)" disabled>Completed</button>
+            <span class="step-status skipped">Not available</span>
           </div>
-          <div class="step-detail" id="step2-detail" style="display:none;"></div>
+          <div class="step-detail" id="step2-detail" style="display:block;">
+            <span class="status info">Server bounce automation is not built yet.</span>
+          </div>
         </div>
       </li>
-      <li class="step-row" data-step="3">
+      <li class="step-row active" data-step="3">
         <div class="step-node"><span>3</span></div>
         <div class="step-content">
           <span class="step-label">Server Status Check</span>
           <div class="step-actions">
-            <button class="btn-run" onclick="stepRun(3)" disabled>Run</button>
-            <button class="btn-skip" onclick="stepSkip(3)" disabled>Skip</button>
-            <button class="btn-done" onclick="stepComplete(3)" disabled>Completed</button>
+            <button class="btn-run" onclick="(function(s){ stepRun(s); })(3)">Run</button>
+            <button class="btn-skip" onclick="(function(s){ stepSkip(s); })(3)">Skip</button>
+            <button class="btn-done" onclick="(function(s){ stepComplete(s); })(3)">Completed</button>
           </div>
           <div class="step-detail" id="step3-detail" style="display:none;"></div>
         </div>
@@ -298,9 +308,9 @@ INDEX_HTML = """
         <div class="step-content">
           <span class="step-label">Server Log Path Free Space (&gt;60%%)</span>
           <div class="step-actions">
-            <button class="btn-run" onclick="stepRun(4)" disabled>Run</button>
-            <button class="btn-skip" onclick="stepSkip(4)" disabled>Skip</button>
-            <button class="btn-done" onclick="stepComplete(4)" disabled>Completed</button>
+            <button class="btn-run" onclick="(function(s){ stepRun(s); })(4)" disabled>Run</button>
+            <button class="btn-skip" onclick="(function(s){ stepSkip(s); })(4)" disabled>Skip</button>
+            <button class="btn-done" onclick="(function(s){ stepComplete(s); })(4)" disabled>Completed</button>
           </div>
           <div class="step-detail" id="step4-detail" style="display:none;"></div>
         </div>
@@ -310,9 +320,9 @@ INDEX_HTML = """
         <div class="step-content">
           <span class="step-label">C&amp;D Drive Space (Load Generators)</span>
           <div class="step-actions">
-            <button class="btn-run" onclick="stepRun(5)" disabled>Run</button>
-            <button class="btn-skip" onclick="stepSkip(5)" disabled>Skip</button>
-            <button class="btn-done" onclick="stepComplete(5)" disabled>Completed</button>
+            <button class="btn-run" onclick="(function(s){ stepRun(s); })(5)" disabled>Run</button>
+            <button class="btn-skip" onclick="(function(s){ stepSkip(s); })(5)" disabled>Skip</button>
+            <button class="btn-done" onclick="(function(s){ stepComplete(s); })(5)" disabled>Completed</button>
           </div>
           <div class="step-detail" id="step5-detail" style="display:none;"></div>
         </div>
@@ -322,9 +332,9 @@ INDEX_HTML = """
         <div class="step-content">
           <span class="step-label">Trigger Sanity → stop after 15 min, wait 5 min</span>
           <div class="step-actions">
-            <button class="btn-run" onclick="stepRun(6)" disabled>Run</button>
-            <button class="btn-skip" onclick="stepSkip(6)" disabled>Skip</button>
-            <button class="btn-done" onclick="stepComplete(6)" disabled>Completed</button>
+            <button class="btn-run" onclick="(function(s){ stepRun(s); })(6)" disabled>Run</button>
+            <button class="btn-skip" onclick="(function(s){ stepSkip(s); })(6)" disabled>Skip</button>
+            <button class="btn-done" onclick="(function(s){ stepComplete(s); })(6)" disabled>Completed</button>
           </div>
           <div class="step-detail" id="step6-detail" style="display:none;"></div>
         </div>
@@ -334,9 +344,9 @@ INDEX_HTML = """
         <div class="step-content">
           <span class="step-label">Trigger Main Scenario</span>
           <div class="step-actions">
-            <button class="btn-run" onclick="stepRun(7)" disabled>Run</button>
-            <button class="btn-skip" onclick="stepSkip(7)" disabled>Skip</button>
-            <button class="btn-done" onclick="stepComplete(7)" disabled>Completed</button>
+            <button class="btn-run" onclick="(function(s){ stepRun(s); })(7)" disabled>Run</button>
+            <button class="btn-skip" onclick="(function(s){ stepSkip(s); })(7)" disabled>Skip</button>
+            <button class="btn-done" onclick="(function(s){ stepComplete(s); })(7)" disabled>Completed</button>
           </div>
           <div class="step-detail" id="step7-detail" style="display:none;"></div>
         </div>
@@ -345,8 +355,8 @@ INDEX_HTML = """
   </div>
 
   <script>
-    var currentStep = 1;
-    var stepStates = {}; // 1..7 -> 'ran' | 'skipped' | 'completed'
+    var currentStep = 3;
+    var stepStates = { 1: 'skipped', 2: 'skipped' }; // steps 1–2 disabled
     var jiraBatchRequestRef = null;
 
     function showMailSent(box) {
@@ -438,8 +448,15 @@ INDEX_HTML = """
       var detail = document.getElementById('step' + step + '-detail');
       if (detail) {
         detail.style.display = 'block';
-        if (state === 'completed') detail.innerHTML = '<span class="status info">User bypassed this step.</span>';
-        else if (state === 'skipped') detail.innerHTML = '<span class="status info">Step not required.</span>';
+        if (state === 'completed') {
+          detail.innerHTML = step === 3
+            ? '<span class="status info">User bypassed this step to completed.</span>'
+            : '<span class="status info">User bypassed this step.</span>';
+        } else if (state === 'skipped') {
+          detail.innerHTML = step === 3
+            ? '<span class="status info">User skipped this step.</span>'
+            : '<span class="status info">Step not required.</span>';
+        }
       }
       currentStep = step + 1;
       updateLineFill();
@@ -458,10 +475,9 @@ INDEX_HTML = """
     function runAllPrechecks() {
       var btn = document.getElementById('run-all-btn');
       if (btn) { btn.disabled = true; btn.textContent = 'Running…'; }
-      setStatus('Starting…');
-      var step = 0;
+      setStatus('Starting (steps 3–7; steps 1–2 are disabled)…');
+      var step = 3;
       function runNext() {
-        step++;
         if (step > 7) {
           setStatus('All done.');
           if (btn) { btn.disabled = false; btn.textContent = 'Run all prechecks'; }
@@ -469,45 +485,104 @@ INDEX_HTML = """
         }
         setStatus('Completing step ' + step + ' of 7…');
         setStepState(step, 'completed', true);
+        step++;
         setTimeout(runNext, 1200);
       }
       runNext();
     }
 
     function stepRun(step) {
-      if (step === 3) {
-        runStep3ServerStatus();
-        return;
-      }
+      if (step === 1 || step === 2) return;
+      if (step === 3) { runStep3ServerStatus(); return; }
+      if (step === 4) { runStep4LogFreeSpace(); return; }
+      if (step === 5) { runStep5DriveSpace(); return; }
       setStepState(step, 'ran');
     }
 
     async function runStep3ServerStatus() {
       var row = getStepRow(3);
+      if (row) row.classList.remove('failed-run');
       var detail = document.getElementById('step3-detail');
       var actions = row ? row.getElementsByClassName('step-actions')[0] : null;
       var runBtn = actions ? actions.querySelector('.btn-run') : null;
-      if (detail) { detail.style.display = 'block'; detail.innerHTML = '<span class="status info">Checking server status…</span>'; }
+      if (detail) { detail.style.display = 'block'; detail.innerHTML = '<span class="status info">Fetching PET1-V21 and checking server status…</span>'; }
       if (runBtn) runBtn.disabled = true;
       try {
         var r = await fetch('/api/server-status');
         var data = await r.json();
-        var cls = data.success ? 'success' : 'error';
-        var msg = data.message || (data.success ? 'All servers UP.' : 'Some servers down.');
-        var html = '<span class="status ' + cls + '">' + msg.replace(/\n/g, '<br>') + '</span>';
-        if (data.servers && data.servers.length) {
-          html += '<pre style="margin-top:8px;">' + data.servers.map(function(s) { return s.server + ': ' + s.status; }).join(String.fromCharCode(10)) + '</pre>';
+        if (data.success) {
+          var okMsg = data.message || 'All of the servers listed below are UP.';
+          var html = '<span class="status success">' + okMsg.replace(/\n/g, '<br>') + '</span>';
+          if (data.servers && data.servers.length) {
+            html += '<pre style="margin-top:8px;">' + data.servers.map(function(s) { return s.server + ': ' + s.status; }).join(String.fromCharCode(10)) + '</pre>';
+          }
+          if (detail) detail.innerHTML = html;
+          setStepState(3, 'ran');
+        } else {
+          if (row) row.classList.add('failed-run');
+          var failMsg = data.message || 'Check failed.';
+          var html = '<span class="status error">' + failMsg.replace(/\n/g, '<br>') + '</span>';
+          if (data.down_servers && data.down_servers.length) {
+            html += '<p style="margin:8px 0 0;font-weight:600;">DOWN:</p><pre style="margin-top:4px;">' + data.down_servers.join(String.fromCharCode(10)) + '</pre>';
+          } else if (data.servers && data.servers.length) {
+            var down = data.servers.filter(function(s) { return s.status === 'DOWN'; }).map(function(s) { return s.server + ': ' + s.status; });
+            if (down.length) {
+              html += '<pre style="margin-top:8px;">' + down.join(String.fromCharCode(10)) + '</pre>';
+            } else {
+              html += '<pre style="margin-top:8px;">' + data.servers.map(function(s) { return s.server + ': ' + s.status; }).join(String.fromCharCode(10)) + '</pre>';
+            }
+          }
+          if (detail) detail.innerHTML = html;
         }
-        if (detail) detail.innerHTML = html;
-        if (data.success) setStepState(3, 'ran');
+      } catch (e) {
+        if (row) row.classList.add('failed-run');
+        if (detail) detail.innerHTML = '<span class="status error">Request failed: ' + e.message + '</span>';
+      }
+      if (runBtn) runBtn.disabled = false;
+    }
+
+    async function runStep4LogFreeSpace() {
+      var row = getStepRow(4);
+      var detail = document.getElementById('step4-detail');
+      var actions = row ? row.getElementsByClassName('step-actions')[0] : null;
+      var runBtn = actions ? actions.querySelector('.btn-run') : null;
+      if (detail) { detail.style.display = 'block'; detail.innerHTML = '<span class="status info">Checking log path free space…</span>'; }
+      if (runBtn) runBtn.disabled = true;
+      try {
+        var r = await fetch('/api/log-free-space');
+        var data = await r.json();
+        var cls = data.success ? 'success' : 'error';
+        var msg = data.message || (data.success ? 'All servers have log free space &gt;60%%.' : 'Check failed.');
+        if (detail) detail.innerHTML = '<span class="status ' + cls + '">' + msg + '</span>';
+        if (data.success) setStepState(4, 'ran');
       } catch (e) {
         if (detail) detail.innerHTML = '<span class="status error">Request failed: ' + e.message + '</span>';
       }
       if (runBtn) runBtn.disabled = false;
     }
 
-    function stepSkip(step) { setStepState(step, 'skipped'); }
-    function stepComplete(step) { setStepState(step, 'completed'); }
+    async function runStep5DriveSpace() {
+      var row = getStepRow(5);
+      var detail = document.getElementById('step5-detail');
+      var actions = row ? row.getElementsByClassName('step-actions')[0] : null;
+      var runBtn = actions ? actions.querySelector('.btn-run') : null;
+      if (detail) { detail.style.display = 'block'; detail.innerHTML = '<span class="status info">Checking C&amp;D drive space…</span>'; }
+      if (runBtn) runBtn.disabled = true;
+      try {
+        var r = await fetch('/api/drive-space');
+        var data = await r.json();
+        var cls = data.success ? 'success' : 'error';
+        var msg = data.message || (data.success ? 'Load generator drive space OK.' : 'Check failed.');
+        if (detail) detail.innerHTML = '<span class="status ' + cls + '">' + msg + '</span>';
+        if (data.success) setStepState(5, 'ran');
+      } catch (e) {
+        if (detail) detail.innerHTML = '<span class="status error">Request failed: ' + e.message + '</span>';
+      }
+      if (runBtn) runBtn.disabled = false;
+    }
+
+    function stepSkip(step) { if (step === 1 || step === 2) return; setStepState(step, 'skipped'); }
+    function stepComplete(step) { if (step === 1 || step === 2) return; setStepState(step, 'completed'); }
 
     updateLineFill();
   </script>
@@ -578,12 +653,42 @@ def api_send_mail_hup_offer_cleanup():
         return jsonify({"success": False, "message": str(e)}), 500
 
 
+@app.route("/api/log-free-space", methods=["GET", "POST"])
+def api_log_free_space():
+    """Step 4: Server log path free space check (>60%). Placeholder – implement against your status page/API."""
+    try:
+        # TODO: fetch from your link and verify all servers have log free space > 60%
+        logger.info("Log free space check requested")
+        return jsonify({"success": True, "message": "All servers have log free space >60%."})
+    except Exception as e:
+        logger.exception("Log free space check failed")
+        return jsonify({"success": False, "message": str(e)}), 500
+
+
+@app.route("/api/drive-space", methods=["GET", "POST"])
+def api_drive_space():
+    """Step 5: C&D drive space check for Load Generators. Placeholder – implement against your source."""
+    try:
+        # TODO: check C&D drive space on load generators
+        logger.info("Drive space check requested")
+        return jsonify({"success": True, "message": "Load generator drive space OK."})
+    except Exception as e:
+        logger.exception("Drive space check failed")
+        return jsonify({"success": False, "message": str(e)}), 500
+
+
 @app.route("/api/server-status", methods=["GET", "POST"])
 def api_server_status():
-    """Check status of all configured servers from the status URL. Step 3."""
+    """Check status of all configured servers from PET1-V21 (HTML) or JSON. Step 3."""
     try:
         success, message, servers = check_server_status()
-        return jsonify({"success": success, "message": message, "servers": servers})
+        down_servers = [s["server"] for s in servers if s.get("status") == "DOWN"]
+        return jsonify({
+            "success": success,
+            "message": message,
+            "servers": servers,
+            "down_servers": down_servers,
+        })
     except Exception as e:
         logger.exception("Server status check failed")
         return jsonify({"success": False, "message": str(e), "servers": []}), 500

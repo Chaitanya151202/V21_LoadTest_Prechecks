@@ -56,12 +56,19 @@ mail:
   # smtp_password: ""
   # smtp_use_tls: true
 
-# Step 3: Server Status Check – URL that shows status of all servers
+# Step 3: Server Status Check – V21 PET1 Online Accounts page (HTML table)
 server_status:
   url: "http://npe-services:8888/cgi-bin/PET1-V21"
   servers:
+    # TUX SEC
+    - petsec1a@VLRENBPTCOLAP01
+    - petsec2a@VLRENBPTCOLAP02
+    # TUX OLN
     - petole1a@VLRENBPTCOLAP01
+    - petolf1a@VLRENBPTCOLAP01
     - petole2a@VLRENBPTCOLAP02
+    - petolf2a@VLRENBPTCOLAP02
+    # TUX API
     - petapia@VLRENBPTTUXAP01
     - petapia@VLRENBPTTUXAP02
     - petapia@VLRENBPTTUXAP03
